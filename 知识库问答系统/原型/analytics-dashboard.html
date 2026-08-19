@@ -1,0 +1,1024 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>企业知识库问答系统原型 · 运营看板</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --line: #e4e7ec;
+      --primary: #2563eb;
+      --primary-soft: #eaf1ff;
+      --green: #15803d;
+      --green-soft: #e8f7ee;
+      --amber: #b45309;
+      --amber-soft: #fff3d8;
+      --red: #b42318;
+      --red-soft: #fee4e2;
+      --cyan: #0e7490;
+      --cyan-soft: #e6f6fb;
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+      line-height: 1.5;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 248px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      background: #101828;
+      color: #fff;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 0 6px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: #2dd4bf;
+      color: #0f172a;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .nav {
+      display: grid;
+      gap: 6px;
+    }
+
+    .nav button {
+      width: 100%;
+      min-height: 40px;
+      border: 0;
+      border-radius: 8px;
+      color: #d0d5dd;
+      background: transparent;
+      text-align: left;
+      padding: 9px 10px;
+      cursor: pointer;
+    }
+
+    .nav button.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .sidebar-note {
+      margin-top: auto;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #d0d5dd;
+      font-size: 13px;
+    }
+
+    .main {
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      min-height: 38px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      min-height: 92px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stat-value {
+      margin-top: 6px;
+      font-size: 26px;
+      font-weight: 760;
+    }
+
+    .stat-note {
+      margin-top: 4px;
+      color: var(--green);
+      font-size: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.75fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 740;
+    }
+
+    .panel-body {
+      padding: 16px;
+    }
+
+    .section-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .wide-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 6px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    input,
+    select {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    .upload-box {
+      display: grid;
+      place-items: center;
+      min-height: 164px;
+      padding: 18px;
+      border: 1px dashed #98a2b3;
+      border-radius: 8px;
+      background: #fcfcfd;
+      text-align: center;
+    }
+
+    .upload-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .hint {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) 150px 150px auto;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fcfcfd;
+    }
+
+    .mini-card {
+      min-height: 112px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .mini-title {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .mini-value {
+      margin-top: 8px;
+      font-size: 24px;
+      font-weight: 760;
+    }
+
+    .mini-foot {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .progress {
+      width: 100%;
+      height: 8px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #eef2f6;
+      margin-top: 10px;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--primary);
+    }
+
+    .switch {
+      width: 38px;
+      height: 22px;
+      border-radius: 999px;
+      background: #d0d5dd;
+      padding: 2px;
+    }
+
+    .switch::before {
+      content: "";
+      display: block;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .switch.on {
+      background: var(--primary);
+    }
+
+    .switch.on::before {
+      transform: translateX(16px);
+    }
+
+    .timeline {
+      display: grid;
+      gap: 12px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      margin: 7px auto 0;
+      box-shadow: 0 0 0 4px var(--primary-soft);
+    }
+
+    .metric-layout {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .line-chart {
+      height: 260px;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      gap: 10px;
+    }
+
+    .chart-area {
+      position: relative;
+      border-left: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      background:
+        linear-gradient(to top, #eef2f6 1px, transparent 1px) 0 0 / 100% 25%;
+    }
+
+    .chart-line {
+      position: absolute;
+      inset: 18px 16px 20px;
+    }
+
+    .chart-line svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .chart-labels {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .split-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .reason-row {
+      display: grid;
+      gap: 7px;
+    }
+
+    .reason-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .scope {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #f2f4f7;
+      color: #344054;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .tag.blue {
+      color: #1d4ed8;
+      background: var(--primary-soft);
+    }
+
+    .tag.green {
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .tag.amber {
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .tag.red {
+      color: var(--red);
+      background: var(--red-soft);
+    }
+
+    .tag.cyan {
+      color: var(--cyan);
+      background: var(--cyan-soft);
+    }
+
+    .question-box {
+      display: grid;
+      gap: 10px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .quick {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .quick button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 6px 10px;
+      color: #344054;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .answer {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-top: 16px;
+    }
+
+    .answer-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      background: #f9fafb;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .answer-content {
+      padding: 14px;
+    }
+
+    .answer-content p {
+      margin: 0 0 10px;
+    }
+
+    .answer-content ul {
+      margin: 8px 0 0;
+      padding-left: 20px;
+    }
+
+    .sources {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .source {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      background: #fcfcfd;
+    }
+
+    .source-title {
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .source-meta {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .feedback {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .feedback button {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 8px;
+      min-height: 34px;
+      padding: 7px 10px;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      background: #f9fafb;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .item-sub {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 3px;
+    }
+
+    .chart {
+      height: 220px;
+      display: grid;
+      align-items: end;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 10px;
+      padding-top: 10px;
+    }
+
+    .bar-wrap {
+      display: grid;
+      gap: 8px;
+      align-items: end;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .bar {
+      min-height: 24px;
+      border-radius: 6px 6px 0 0;
+      background: var(--primary);
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .empty {
+      padding: 26px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      background: #fcfcfd;
+    }
+
+    .switch {
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .switch::before {
+      transition: transform 0.15s ease;
+    }
+
+    .switch.disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .upload-box {
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .upload-box:hover,
+    .upload-box:focus-visible {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .tag[role="button"] {
+      cursor: pointer;
+      user-select: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .tag[role="button"].tag-off {
+      opacity: 0.4;
+    }
+
+    .list-item {
+      cursor: pointer;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .list-item:hover {
+      background: #fcfcfd;
+    }
+
+    .list-item.done {
+      opacity: 0.5;
+    }
+
+    .list-item.done .item-title {
+      text-decoration: line-through;
+    }
+
+    tbody tr.row-enter {
+      animation: rowIn 0.4s ease;
+    }
+
+    @keyframes rowIn {
+      from {
+        background: var(--primary-soft);
+      }
+      to {
+        background: transparent;
+      }
+    }
+
+    .toast-stack {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      display: grid;
+      gap: 8px;
+      z-index: 50;
+    }
+
+    .toast {
+      min-width: 220px;
+      max-width: 320px;
+      background: #101828;
+      color: #fff;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: 0 8px 20px rgba(16, 24, 40, 0.28);
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 980px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .grid,
+      .wide-grid,
+      .metric-layout,
+      .section-grid,
+      .form-grid,
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .filter-row {
+        grid-template-columns: 1fr;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .toolbar {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">K</div>
+        <div>
+          <div class="brand-title">企业知识库问答</div>
+          <div class="brand-sub">AI Knowledge Assistant</div>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="主导航">
+        <button data-screen="qa">问答工作台</button>
+        <button data-screen="kb">知识库管理</button>
+        <button class="active" data-screen="analytics">运营看板</button>
+        <button data-screen="missed">未命中问题</button>
+      </nav>
+
+      <div class="sidebar-note">
+        当前知识范围：员工制度、IT 支持、产品手册、客服 FAQ。答案仅基于已启用文档生成。
+      </div>
+    </aside>
+    <main class="main">
+      <section class="screen active" id="analytics">
+        <div class="topbar">
+          <div>
+            <h1>运营看板</h1>
+            <div class="subtitle">观察问答效果、员工自助解决率和知识缺口，指导下一轮知识库优化</div>
+          </div>
+          <div class="toolbar">
+            <button class="btn" id="rangeToggleBtn">近 7 天</button>
+            <button class="btn" id="exportReportBtn">导出报告</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="stat-label">总提问数</div>
+            <div class="stat-value" id="statTotalQuestions">3,842</div>
+            <div class="stat-note" id="statTotalQuestionsNote">近 7 天</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">未命中问题</div>
+            <div class="stat-value" id="statMissed">316</div>
+            <div class="stat-note">建议补充知识</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">点踩率</div>
+            <div class="stat-value" id="statDownvote">7.6%</div>
+            <div class="stat-note">较上周 -1.4%</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">人工咨询下降</div>
+            <div class="stat-value" id="statDeflection">23%</div>
+            <div class="stat-note">来自客服工单对比</div>
+          </div>
+        </div>
+
+        <div class="metric-layout">
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">问答效果趋势</h2>
+              <div class="scope">
+                <span class="tag blue" id="legendVolume" data-line="volume" role="button" tabindex="0">提问量</span>
+                <span class="tag green" id="legendResolve" data-line="resolve" role="button" tabindex="0">解决率</span>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div class="line-chart">
+                <div class="chart-area">
+                  <div class="chart-line">
+                    <svg viewBox="0 0 640 210" role="img" aria-label="问答趋势折线图">
+                      <polyline id="lineVolume" points="0,158 106,130 212,104 318,122 424,72 530,92 640,54" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                      <polyline id="lineResolve" points="0,132 106,118 212,108 318,92 424,82 530,68 640,60" fill="none" stroke="#15803d" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                      <circle id="pointVolume" cx="424" cy="72" r="6" fill="#2563eb" />
+                      <circle id="pointResolve" cx="640" cy="60" r="6" fill="#15803d" />
+                    </svg>
+                  </div>
+                </div>
+                <div class="chart-labels">
+                  <span>周一</span>
+                  <span>周二</span>
+                  <span>周三</span>
+                  <span>周四</span>
+                  <span>周五</span>
+                  <span>周六</span>
+                  <span>周日</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">未解决原因</h2>
+            </div>
+            <div class="panel-body">
+              <div class="split-list">
+                <div class="reason-row">
+                  <div class="reason-top"><span>文档缺失</span><strong>42%</strong></div>
+                  <div class="progress"><span style="width: 42%;"></span></div>
+                </div>
+                <div class="reason-row">
+                  <div class="reason-top"><span>制度描述不清</span><strong>26%</strong></div>
+                  <div class="progress"><span style="width: 26%;"></span></div>
+                </div>
+                <div class="reason-row">
+                  <div class="reason-top"><span>用户问法过于口语</span><strong>18%</strong></div>
+                  <div class="progress"><span style="width: 18%;"></span></div>
+                </div>
+                <div class="reason-row">
+                  <div class="reason-top"><span>权限范围不足</span><strong>14%</strong></div>
+                  <div class="progress"><span style="width: 14%;"></span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid" style="margin-top: 16px;">
+          <div class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">高频问题排行</h2>
+              <span class="tag">按提问次数排序</span>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>问题</th>
+                  <th>分类</th>
+                  <th>提问次数</th>
+                  <th>解决率</th>
+                  <th>处理建议</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>差旅报销需要哪些材料？</td>
+                  <td><span class="tag blue">HR</span></td>
+                  <td>214</td>
+                  <td>92%</td>
+                  <td>保持现有文档</td>
+                </tr>
+                <tr>
+                  <td>如何申请 GitLab 权限？</td>
+                  <td><span class="tag cyan">IT</span></td>
+                  <td>168</td>
+                  <td>81%</td>
+                  <td>补充截图指引</td>
+                </tr>
+                <tr>
+                  <td>企业版是否支持 SSO？</td>
+                  <td><span class="tag green">产品</span></td>
+                  <td>143</td>
+                  <td>74%</td>
+                  <td>更新产品说明</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <aside class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">本周优化建议</h2>
+            </div>
+            <div class="panel-body">
+              <div class="list" id="suggestionList">
+                <div class="list-item" data-done="false">
+                  <div>
+                    <div class="item-title">补充海外差旅制度</div>
+                    <div class="item-sub">38 次未命中，集中在补贴标准</div>
+                  </div>
+                  <span class="tag red">高</span>
+                </div>
+                <div class="list-item" data-done="false">
+                  <div>
+                    <div class="item-title">优化权限申请文档标题</div>
+                    <div class="item-sub">用户多用“开权限”“加账号”表达</div>
+                  </div>
+                  <span class="tag amber">中</span>
+                </div>
+                <div class="list-item" data-done="false">
+                  <div>
+                    <div class="item-title">生成 12 条候选 FAQ</div>
+                    <div class="item-sub">来自高频问题和点踩反馈</div>
+                  </div>
+                  <span class="tag green">低</span>
+                </div>
+              </div>
+              <div class="hint" style="margin-top: 10px;">点击建议可标记为已处理</div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
