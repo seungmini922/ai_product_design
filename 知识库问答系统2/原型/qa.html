@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>问答工作台</title>
+<style>
+:root{--bg:#f5f7fa;--panel:#fff;--text:#172033;--muted:#667085;--line:#e4e7ec;--blue:#2563eb;--blue2:#eaf1ff;--green:#15803d;--green2:#e8f7ee;--amber:#b45309;--amber2:#fff3d8;--red:#b42318;--red2:#fee4e2;--cyan:#0e7490;--cyan2:#e6f6fb;--shadow:0 1px 3px rgba(16,24,40,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input,textarea,select{font:inherit}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.side{background:#101828;color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 6px}.logo{width:36px;height:36px;border-radius:8px;background:#2dd4bf;color:#0f172a;display:grid;place-items:center;font-weight:800}.brand strong{display:block}
+.nav{display:grid;gap:6px}.nav a{border:0;background:transparent;color:#d0d5dd;text-align:left;padding:10px;border-radius:8px;cursor:pointer;text-decoration:none}.nav a.active{background:rgba(255,255,255,.13);color:#fff}
+.main{padding:22px;min-width:0}.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}h1{margin:0;font-size:24px}.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:38px;padding:8px 12px;box-shadow:var(--shadow);cursor:pointer}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}.card{padding:14px;min-height:92px}.label{color:var(--muted);font-size:13px}.value{font-size:26px;font-weight:760;margin-top:6px}.good{color:var(--green);font-size:12px;margin-top:4px}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.75fr);gap:16px;align-items:start}.head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.head h2{font-size:16px;margin:0}.body{padding:16px}
+.tag{display:inline-flex;align-items:center;min-height:26px;padding:4px 8px;border-radius:999px;background:#f2f4f7;color:#344054;font-size:12px;white-space:nowrap}.blue{background:var(--blue2);color:#1d4ed8}.green{background:var(--green2);color:var(--green)}.amber{background:var(--amber2);color:var(--amber)}.red{background:var(--red2);color:var(--red)}.cyan{background:var(--cyan2);color:var(--cyan)}
+textarea,input,select{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px;color:var(--text)}textarea{min-height:100px;resize:vertical}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.quick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;cursor:pointer;font-size:13px}
+.answer{border:1px solid var(--line);border-radius:8px;overflow:hidden}.answer-head{display:flex;justify-content:space-between;padding:12px;background:#f9fafb;border-bottom:1px solid var(--line)}.source{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fcfcfd;margin-top:10px}.meta{color:var(--muted);font-size:12px;margin-top:3px}.feedback{display:flex;gap:8px;margin-top:14px}.feedback button{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:12px;color:var(--muted);background:#f9fafb}
+.filters{display:grid;grid-template-columns:minmax(180px,1fr) 150px 150px auto;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:#fcfcfd}
+.upload{min-height:155px;border:1px dashed #98a2b3;border-radius:8px;background:#fcfcfd;display:grid;place-items:center;text-align:center;padding:18px}.upload i{font-style:normal;width:42px;height:42px;border-radius:8px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;margin:0 auto 10px;font-weight:800}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.field label{display:block;color:var(--muted);font-weight:700;font-size:12px;margin-bottom:6px}.list{display:grid;gap:10px}.item{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:8px;padding:12px;background:#fff}.item strong{font-size:14px}
+.progress{height:8px;border-radius:999px;background:#eef2f6;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:var(--blue)}
+.upload-actions{display:flex;gap:10px;margin-top:14px}.progress-panel{margin-top:18px}.progress-panel .body{padding-top:12px}
+.linechart{height:250px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(to top,#eef2f6 1px,transparent 1px) 0 0/100% 25%;padding:18px}.linechart svg{width:100%;height:100%}
+.session-layout{display:grid;grid-template-columns:230px minmax(0,1fr) 250px;gap:16px;align-items:start}.session-list{display:grid;gap:6px}.session{padding:10px;border-radius:8px;cursor:pointer}.session:hover{background:#f2f4f7}.session.active{background:var(--blue2);color:#1d4ed8}.session-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.session-time{font-size:11px;color:var(--muted);margin-top:4px}
+.chat-message{padding:12px;border-radius:8px;background:#f9fafb;margin-bottom:10px}.chat-message.user{background:var(--blue2);margin-left:18%}.chat-message.ai{margin-right:8%}.question-bar{display:flex;gap:10px;align-items:flex-end}.question-bar textarea{min-height:76px}
+@media(max-width:1100px){.session-layout{grid-template-columns:1fr}.stats,.three,.grid{grid-template-columns:1fr}}
+@media(max-width:700px){.app{grid-template-columns:1fr}.filters,.form{grid-template-columns:1fr}.top{flex-direction:column}.tools{justify-content:flex-start}}
+</style></head><body>
+<div class="app">
+<aside class="side"><div class="brand"><div class="logo">K</div><div><strong>企业知识问答</strong></div></div>
+<nav class="nav"><a class="active" href="qa.html">问答工作台</a><a class="" href="kb.html">知识库管理</a><a class="" href="analytics.html">运营看板</a></nav></aside>
+<main class="main">
+<div class="top"><div><h1>问答工作台</h1></div><div class="tools"><button class="btn" id="historyTop">历史会话</button><button class="btn primary" id="newSessionTop">新建会话</button></div></div>
+<div class="stats">
+<div class="card"><div class="label">今日提问</div><div class="value">286</div><div class="good">较昨日 +18%</div></div>
+<div class="card"><div class="label">自助解决率</div><div class="value">78%</div><div class="good">目标 80%</div></div>
+<div class="card"><div class="label">引用展示率</div><div class="value">100%</div><div class="good">全部回答展示来源</div></div>
+<div class="card"><div class="label">平均响应</div><div class="value">2.4s</div><div class="good">P95 4.8s</div></div>
+</div>
+<div class="session-layout">
+<aside class="panel" id="historyPanel"><div class="head"><h2>历史会话</h2></div><div class="body">
+<div class="session-list" id="sessionList">
+<div class="session active" data-title="试用期员工可以请年假吗？"><div class="session-title">试用期员工可以请年假吗？</div><div class="session-time">今天 15:20</div></div>
+<div class="session" data-title="差旅报销需要哪些材料？"><div class="session-title">差旅报销需要哪些材料？</div><div class="session-time">今天 14:06</div></div>
+<div class="session" data-title="如何申请 GitLab 权限？"><div class="session-title">如何申请 GitLab 权限？</div><div class="session-time">昨天 17:42</div></div>
+<div class="session" data-title="企业版是否支持 SSO？"><div class="session-title">企业版是否支持 SSO？</div><div class="session-time">昨天 10:15</div></div>
+</div></div></aside>
+
+<section class="panel"><div class="head"><h2 id="chatTitle">试用期员工可以请年假吗？</h2><span class="tag green">当前会话</span></div>
+<div class="body">
+<div id="chatArea">
+<div class="chat-message user"><strong>你</strong><div id="currentQuestion">试用期员工可以请年假吗？</div></div>
+<div class="answer"><div class="answer-head"><strong>AI 回答</strong><span class="tag green">高置信度</span></div><div class="body">
+<p>根据《员工手册 2026》，试用期员工可以申请事假和病假；年假通常需要转正后按入职时间折算。</p>
+<div class="source"><strong>员工手册 2026 / 考勤与休假</strong><div class="meta">更新时间：2026-06-12 · 命中片段：第 4.2 节</div></div>
+<div class="source"><strong>HR 常见问题 FAQ / 休假申请</strong><div class="meta">更新时间：2026-05-28 · 命中片段：试用期休假规则</div></div>
+<div class="feedback"><button>有用</button><button>无用</button><button>复制答案</button></div>
+</div></div></div>
+<div class="quick"><button data-question="差旅报销需要哪些材料？">差旅报销需要哪些材料？</button><button data-question="如何申请 GitLab 权限？">如何申请 GitLab 权限？</button><button data-question="企业版是否支持 SSO？">企业版是否支持 SSO？</button></div>
+<div class="question-bar"><textarea id="questionInput" placeholder="输入问题..."></textarea><button class="btn primary" id="askButton">提问</button></div>
+</div></section>
+
+<aside class="panel"><div class="head"><h2>相关问题</h2></div><div class="body"><div class="list">
+<div class="item"><div><strong>转正后年假如何计算？</strong><div class="meta">128 次</div></div></div>
+<div class="item"><div><strong>病假需要上传什么证明？</strong><div class="meta">96 次</div></div></div>
+<div class="item"><div><strong>请假超过 3 天谁审批？</strong><div class="meta">72 次</div></div></div>
+</div></div></aside>
+</div>
+</main>
+</div>
+<script>
+const input=document.querySelector('#questionInput'), ask=document.querySelector('#askButton'), chatTitle=document.querySelector('#chatTitle'), currentQuestion=document.querySelector('#currentQuestion');
+document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>input.value=b.dataset.question);
+document.querySelectorAll('.session').forEach(s=>s.onclick=()=>{document.querySelectorAll('.session').forEach(x=>x.classList.remove('active'));s.classList.add('active');const t=s.dataset.title;chatTitle.textContent=t;currentQuestion.textContent=t;input.value='';});
+function newSession(){document.querySelectorAll('.session').forEach(x=>x.classList.remove('active'));chatTitle.textContent='新会话';currentQuestion.textContent='';input.value='';input.focus();}
+document.querySelector('#newSessionTop').onclick=newSession;
+document.querySelector('#historyTop').onclick=()=>document.querySelector('#historyPanel').scrollIntoView({behavior:'smooth',block:'start'});
+ask.onclick=()=>{const q=input.value.trim();if(!q)return;chatTitle.textContent=q;currentQuestion.textContent=q;input.value='';};
+</script></body></html>
