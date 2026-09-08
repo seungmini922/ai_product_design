@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>切片管理</title>
+<style>
+
+:root{--bg:#f5f7fa;--panel:#fff;--text:#172033;--muted:#667085;--line:#e4e7ec;--blue:#2563eb;--blue2:#eaf1ff;--green:#15803d;--green2:#e8f7ee;--amber:#b45309;--amber2:#fff3d8;--red:#b42318;--red2:#fee4e2;--cyan:#0e7490;--cyan2:#e6f6fb;--shadow:0 1px 3px rgba(16,24,40,.08)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+button,input,textarea,select{font:inherit}
+.app{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.side{background:#101828;color:#fff;padding:22px 16px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;align-items:center;gap:12px;padding:0 6px}.logo{width:36px;height:36px;border-radius:8px;background:#2dd4bf;color:#0f172a;display:grid;place-items:center;font-weight:800}.brand strong{display:block}
+.nav{display:grid;gap:6px}.nav a{border:0;background:transparent;color:#d0d5dd;text-align:left;padding:10px;border-radius:8px;cursor:pointer;text-decoration:none}.nav a.active{background:rgba(255,255,255,.13);color:#fff}
+.main{padding:22px;min-width:0}.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:16px}h1{margin:0;font-size:24px}.tools{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;min-height:38px;padding:8px 12px;box-shadow:var(--shadow);cursor:pointer}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}.card{padding:14px;min-height:92px}.label{color:var(--muted);font-size:13px}.value{font-size:26px;font-weight:760;margin-top:6px}.good{color:var(--green);font-size:12px;margin-top:4px}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,.75fr);gap:16px;align-items:start}.head{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center}.head h2{font-size:16px;margin:0}.body{padding:16px}
+.tag{display:inline-flex;align-items:center;min-height:26px;padding:4px 8px;border-radius:999px;background:#f2f4f7;color:#344054;font-size:12px;white-space:nowrap}.blue{background:var(--blue2);color:#1d4ed8}.green{background:var(--green2);color:var(--green)}.amber{background:var(--amber2);color:var(--amber)}.red{background:var(--red2);color:var(--red)}.cyan{background:var(--cyan2);color:var(--cyan)}
+textarea,input,select{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;padding:10px;color:var(--text)}textarea{min-height:100px;resize:vertical}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}.quick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;cursor:pointer;font-size:13px}
+.answer{border:1px solid var(--line);border-radius:8px;overflow:hidden}.answer-head{display:flex;justify-content:space-between;padding:12px;background:#f9fafb;border-bottom:1px solid var(--line)}.source{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fcfcfd;margin-top:10px}.meta{color:var(--muted);font-size:12px;margin-top:3px}.feedback{display:flex;gap:8px;margin-top:14px}.feedback button{border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:12px;color:var(--muted);background:#f9fafb}
+.filters{display:grid;grid-template-columns:minmax(180px,1fr) 150px 150px auto;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:#fcfcfd}
+.upload{min-height:155px;border:1px dashed #98a2b3;border-radius:8px;background:#fcfcfd;display:grid;place-items:center;text-align:center;padding:18px}.upload i{font-style:normal;width:42px;height:42px;border-radius:8px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;margin:0 auto 10px;font-weight:800}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.field label{display:block;color:var(--muted);font-weight:700;font-size:12px;margin-bottom:6px}.list{display:grid;gap:10px}.item{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:8px;padding:12px;background:#fff}.item strong{font-size:14px}
+.progress{height:8px;border-radius:999px;background:#eef2f6;overflow:hidden;margin-top:8px}.progress span{display:block;height:100%;background:var(--blue)}
+.upload-actions{display:flex;gap:10px;margin-top:14px}.progress-panel{margin-top:18px}.progress-panel .body{padding-top:12px}
+.linechart{height:250px;border-left:1px solid var(--line);border-bottom:1px solid var(--line);background:linear-gradient(to top,#eef2f6 1px,transparent 1px) 0 0/100% 25%;padding:18px}.linechart svg{width:100%;height:100%}
+.session-layout{display:grid;grid-template-columns:230px minmax(0,1fr) 250px;gap:16px;align-items:start}.session-list{display:grid;gap:6px}.session{padding:10px;border-radius:8px;cursor:pointer}.session:hover{background:#f2f4f7}.session.active{background:var(--blue2);color:#1d4ed8}.session-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.session-time{font-size:11px;color:var(--muted);margin-top:4px}
+.chat-message{padding:12px;border-radius:8px;background:#f9fafb;margin-bottom:10px}.chat-message.user{background:var(--blue2);margin-left:18%}.chat-message.ai{margin-right:8%}.question-bar{display:flex;gap:10px;align-items:flex-end}.question-bar textarea{min-height:76px}
+@media(max-width:1100px){.session-layout{grid-template-columns:1fr}.stats,.three,.grid{grid-template-columns:1fr}}
+@media(max-width:700px){.app{grid-template-columns:1fr}.filters,.form{grid-template-columns:1fr}.top{flex-direction:column}.tools{justify-content:flex-start}}
+
+
+/* 切片页面仅补充少量原页面没有的布局 */
+.doc-summary{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px}
+.doc-summary .doc-name{font-size:18px;font-weight:700}
+.chunk-setting{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:16px}
+.chunk-setting-left{display:flex;align-items:center;gap:28px}
+.segment-mode{display:flex;gap:8px}
+.mode-option{border:1px solid var(--line);border-radius:8px;padding:10px 14px;cursor:pointer;background:#fff}
+.mode-option.active{border-color:var(--blue);background:var(--blue2);color:#1d4ed8}
+.mode-option strong{display:block;font-size:14px}
+.mode-option span{display:block;font-size:12px;color:var(--muted);margin-top:3px}
+.chunk-toolbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);background:#fcfcfd;gap:12px}
+.chunk-toolbar .search{max-width:280px}
+.chunk-table td:first-child{width:90px}
+.chunk-content{line-height:1.6}
+.chunk-actions{display:flex;gap:8px;justify-content:flex-end}
+.small-btn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:5px 9px;font-size:12px;cursor:pointer}
+.pagination{display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
+.pages{display:flex;gap:6px;align-items:center}
+.pages button{border:1px solid var(--line);background:#fff;border-radius:6px;min-width:32px;height:30px;cursor:pointer}
+.pages button.active{background:var(--blue2);color:#1d4ed8;border-color:#c7d7fe}
+@media(max-width:900px){.chunk-setting,.doc-summary,.chunk-toolbar{align-items:flex-start;flex-direction:column}.chunk-setting-left{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">K</div>
+      <div><strong>企业知识问答</strong></div>
+    </div>
+    <nav class="nav">
+      <a href="qa.html">问答工作台</a>
+      <a class="active" href="kb.html">知识库管理</a>
+      <a href="analytics.html">运营看板</a>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1>切片管理</h1>
+        <div class="meta" style="margin-top:6px">管理文档解析后的知识片段</div>
+      </div>
+      <div class="tools">
+        <button class="btn" onclick="history.back()">返回知识库</button>
+      </div>
+    </div>
+
+    <div class="doc-summary">
+      <div>
+        <div class="doc-name">星图商城 FAQ 知识库.txt</div>
+        <div class="meta">文件上传 · 已完成解析 · 共 97 个切片</div>
+      </div>
+      <span class="tag green">处理完成</span>
+    </div>
+
+    <section class="panel" style="margin-bottom:16px">
+      <div class="head">
+        <h2>切片设置</h2>
+        <button class="btn">保存设置</button>
+      </div>
+      <div class="chunk-setting">
+        <div class="chunk-setting-left">
+          <div>
+            <div class="label">切片方式</div>
+            <div class="meta">选择文档的内容切分策略</div>
+          </div>
+          <div class="segment-mode">
+            <div class="mode-option active">
+              <strong>通用切片</strong>
+              <span>按固定规则切分内容</span>
+            </div>
+            <div class="mode-option">
+              <strong>语义切片</strong>
+              <span>根据内容语义自动切分</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="head">
+        <h2>切片列表</h2>
+        <span class="tag blue">97 个切片</span>
+      </div>
+
+      <div class="chunk-toolbar">
+        <input class="search" placeholder="搜索切片内容">
+        <div class="tools">
+          <select style="width:140px"><option>全部状态</option><option>已启用</option><option>已禁用</option></select>
+          <button class="btn">筛选</button>
+        </div>
+      </div>
+
+      <table class="chunk-table">
+        <thead>
+          <tr>
+            <th>切片编号</th>
+            <th>切片内容</th>
+            <th>字符数</th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>分段-01</strong></td>
+            <td class="chunk-content">星图商城 FAQ 知识库</td>
+            <td>12</td>
+            <td><span class="tag green">已启用</span></td>
+            <td><div class="chunk-actions"><button class="small-btn">编辑</button><button class="small-btn">禁用</button></div></td>
+          </tr>
+          <tr>
+            <td><strong>分段-02</strong></td>
+            <td class="chunk-content">一、账户相关</td>
+            <td>6</td>
+            <td><span class="tag green">已启用</span></td>
+            <td><div class="chunk-actions"><button class="small-btn">编辑</button><button class="small-btn">禁用</button></div></td>
+          </tr>
+          <tr>
+            <td><strong>分段-03</strong></td>
+            <td class="chunk-content">问：如何注册星图商城账户？</td>
+            <td>13</td>
+            <td><span class="tag green">已启用</span></td>
+            <td><div class="chunk-actions"><button class="small-btn">编辑</button><button class="small-btn">禁用</button></div></td>
+          </tr>
+          <tr>
+            <td><strong>分段-04</strong></td>
+            <td class="chunk-content">答：您可以通过以下方式注册：</td>
+            <td>14</td>
+            <td><span class="tag green">已启用</span></td>
+            <td><div class="chunk-actions"><button class="small-btn">编辑</button><button class="small-btn">禁用</button></div></td>
+          </tr>
+          <tr>
+            <td><strong>分段-05</strong></td>
+            <td class="chunk-content">1. 访问星图商城官网，点击右上角“注册”按钮</td>
+            <td>23</td>
+            <td><span class="tag green">已启用</span></td>
+            <td><div class="chunk-actions"><button class="small-btn">编辑</button><button class="small-btn">禁用</button></div></td>
+          </tr>
+          <tr>
+            <td><strong>分段-06</strong></td>
+            <td class="chunk-content">2. 使用手机号验证码注册</td>
+            <td>13</td>
+            <td><span class="tag green">已启用</span></td>
+            <td><div class="chunk-actions"><button class="small-btn">编辑</button><button class="small-btn">禁用</button></div></td>
+          </tr>
+          <tr>
+            <td><strong>分段-07</strong></td>
+            <td class="chunk-content">3. 使用微信/支付宝快捷登录</td>
+            <td>15</td>
+            <td><span class="tag green">已启用</span></td>
+            <td><div class="chunk-actions"><button class="small-btn">编辑</button><button class="small-btn">禁用</button></div></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="pagination">
+        <div class="meta">共 97 条，第 1 / 10 页</div>
+        <div class="pages">
+          <button>‹</button><button class="active">1</button><button>2</button><button>3</button><button>4</button><button>5</button><span>…</span><button>10</button><button>›</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>
